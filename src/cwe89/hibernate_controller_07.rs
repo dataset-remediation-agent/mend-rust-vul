@@ -8,6 +8,7 @@
 ///   2. The `id` parameter is first passed through `get_extended_id()` which appends "0000",
 ///      so the injection point is in the transformed value, not the raw input.
 use actix_web::{post, web, HttpResponse};
+use diesel::sql_types::Text;
 use diesel::prelude::*;
 use diesel::sqlite::SqliteConnection;
 use std::collections::HashMap;
@@ -20,11 +21,10 @@ fn get_extended_id(id: &str) -> String {
 
 /// Uses `diesel::sql_query` (native SQL) — mirrors `session.createSQLQuery(hql).executeUpdate()`.
 pub fn update_user(conn: &mut SqliteConnection, id: &str) -> QueryResult<usize> {
-    let hql = format!(
-        "UPDATE Employee SET salary = 100 WHERE id = '{}'",
-        get_extended_id(id)
-    );
-    diesel::sql_query(hql).execute(conn)
+    let extended_id = get_extended_id(id);
+    diesel::sql_query("UPDATE Employee SET salary = 100 WHERE id = ?")
+        .bind::<Text, _>(extended_id)
+        .execute(conn)
 }
 
 #[post("/HibernateController07")]
