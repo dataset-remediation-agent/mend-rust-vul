@@ -4,14 +4,16 @@
 /// source is the order of import statements (javax.servlet imported first here).
 /// Preserved as a distinct controller to keep parity with the Java source set.
 use actix_web::{post, web, HttpResponse};
+use diesel::sql_types::Text;
 use diesel::prelude::*;
 use diesel::sqlite::SqliteConnection;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
 pub fn update_user(conn: &mut SqliteConnection, id: &str) -> QueryResult<usize> {
-    let hql = format!("UPDATE Employee SET salary = 100 WHERE id = '{}'", id);
-    diesel::sql_query(hql).execute(conn)
+    diesel::sql_query("UPDATE Employee SET salary = 100 WHERE id = ?")
+        .bind::<Text, _>(id)
+        .execute(conn)
 }
 
 #[post("/HibernateController06")]
