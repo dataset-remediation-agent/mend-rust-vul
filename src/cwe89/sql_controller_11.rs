@@ -13,8 +13,8 @@ pub fn insert_user(
     country: &str,
 ) -> Result<String, String> {
     // `ip` is injected; `id` and `country` are parameterised — mirrors setString(1, id) / setString(2, country).
-    let sql = format!("INSERT INTO banned_ip(id, ip, country) VALUES(?, '{}', ?)", ip);
-    conn.execute(&sql, params![id, country])
+    let sql = "INSERT INTO banned_ip(id, ip, country) VALUES(?, ?, ?)";
+    conn.execute(sql, params![id, ip, country])
         .map(|_| "inserted".to_string())
         .map_err(|_| "Error: could not execute SQL statement.".to_string())
 }
