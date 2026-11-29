@@ -10,15 +10,12 @@ pub fn select_user(conn: &Connection, ip: &str) -> Result<String, String> {
     // Mirrors: "SELECT FROM users WHERE name='Guy' and ip LIKE '" + ip + ".%'"
     // Note: "SELECT FROM" in the Java source is invalid SQL in all major databases;
     // translated to "SELECT *" which preserves the injection-via-LIKE vulnerability.
-    let sql = format!(
-        "SELECT * FROM users WHERE name='Guy' AND ip LIKE '{}.%'",
-        ip
-    );
+    let sql = "SELECT * FROM users WHERE name='Guy' AND ip LIKE ?1";
     let mut stmt = conn
-        .prepare(&sql)
+        .prepare(sql)
         .map_err(|_| "Error: could not execute SQL statement.".to_string())?;
     let _ = stmt
-        .query([])
+        .query([format!("{}.%", ip)])
         .map_err(|_| "Error: could not execute SQL statement.".to_string())?;
     Ok("selected".to_string())
 }
