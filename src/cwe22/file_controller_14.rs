@@ -22,7 +22,18 @@ impl FileController14 {
         };
 
         let dictionary_file = get_dictionary_file(&filename, &self.app_path);
-        match fs::remove_file(dictionary_file) {
+        let canonical_base = match fs::canonicalize(&self.app_path) {
+            Ok(p) => p,
+            Err(_) => return HttpResponse::BadRequest().body("Error: invalid base path."),
+        };
+        let canonical_path = match fs::canonicalize(&dictionary_file) {
+            Ok(p) => p,
+            Err(_) => return HttpResponse::BadRequest().body("Error: could not delete file."),
+        };
+        if !canonical_path.starts_with(&canonical_base) {
+            return HttpResponse::BadRequest().body("Error: could not delete file.");
+        }
+        match fs::remove_file(canonical_path) {
             Ok(_) => HttpResponse::Ok().body(""),
             Err(_) => HttpResponse::BadRequest().body("Error: could not delete file."),
         }
