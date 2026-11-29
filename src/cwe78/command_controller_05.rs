@@ -10,6 +10,11 @@ pub async fn execute(query: web::Query<HashMap<String, String>>) -> HttpResponse
     };
 
     let parts: Vec<&str> = command.split_whitespace().collect();
+    const ALLOWED_COMMANDS: &[&str] = &["ls", "whoami", "date", "hostname"];
+    if parts.len() != 1 || !ALLOWED_COMMANDS.contains(&parts[0]) {
+        return HttpResponse::BadRequest()
+            .body("{\"error\":\"Command not allowed\"}");
+    }
     if !parts.is_empty() {
         let _ = Command::new(parts[0])
             .args(&parts[1..])
