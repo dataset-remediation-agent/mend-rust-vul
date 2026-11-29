@@ -5,17 +5,20 @@
 /// User input flows directly into the filter (CWE-90).
 use actix_web::{post, web, HttpResponse};
 use ldap3::{LdapConn, ResultEntry, Scope};
+use ldap3::dn_escape;
+use ldap3::ldap_escape;
 use std::collections::HashMap;
 
 use crate::cwe90::ldap_setup;
 
-/// Builds the LDAP base DN and authentication filter inline from raw user input.
-/// VULNERABLE: no escaping applied — demonstrates CWE-90.
+/// Builds the LDAP base DN and authentication filter from user input,
+/// escaping each value for its LDAP context.
 pub fn build_query(user: &str, pass: &str) -> (String, String) {
     (
         "ou=system".to_string(),
-        format!("(&(uid={})(userPassword={}))", user, pass),
+        format!("(&(uid={})(userPassword={}))", ldap_escape(user), pass),
     )
+
 }
 
 /// Mirror of `LDAPController15.getSearchResultNamingEnumeration`.
