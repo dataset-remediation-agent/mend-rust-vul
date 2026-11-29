@@ -26,6 +26,10 @@ pub async fn execute(req: HttpRequest) -> HttpResponse {
     if parts.is_empty() {
         return HttpResponse::BadRequest().body("{\"error\":\"Empty command\"}");
     }
+    const ALLOWED_COMMANDS: &[&str] = &["ls", "whoami", "date", "hostname"];
+    if parts.len() != 1 || !ALLOWED_COMMANDS.contains(&parts[0]) {
+        return HttpResponse::BadRequest().body("{\"error\":\"Command not allowed\"}");
+    }
 
     match Command::new(parts[0]).args(&parts[1..]).output() {
         Ok(_) => HttpResponse::Ok().body("{\"message\":\"Command executed\"}"),
