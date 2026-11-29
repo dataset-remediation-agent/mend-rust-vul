@@ -5,20 +5,22 @@
 /// Both values flow into the filter without escaping (CWE-90).
 use actix_web::{post, web, HttpResponse};
 use ldap3::{LdapConn, ResultEntry, Scope};
+use ldap3::ldap_escape;
 use std::collections::HashMap;
 
 use crate::cwe90::ldap_setup;
 
 /// Builds the LDAP base DN and authentication filter from raw user input.
 /// Variables are declared separately before assignment (mirrors Java style).
-/// VULNERABLE: no escaping applied — demonstrates CWE-90.
+/// Builds the LDAP base DN and authentication filter from user input, escaping values for the filter context.
 pub fn build_query(user: &str, pass: &str) -> (String, String) {
-    // Mirrors `String user; user = request.getParameter("user");`
-    let user_val: &str;
-    user_val = user;
+    // Mirrors `String user; user = request.getParameter("user");`, then escapes for the LDAP filter.
+    let user_val = ldap_escape(user);
+    let pass_val = ldap_escape(pass);
     let dn = "ou=system".to_string();
-    let filter = format!("(&(uid={})(userPassword={}))", user_val, pass);
+    let filter = format!("(&(uid={})(userPassword={}))", user_val, pass_val);
     (dn, filter)
+
 }
 
 /// Mirror of `LDAPController16.getSearchResultNamingEnumeration`.
