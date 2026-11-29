@@ -7,6 +7,8 @@ use actix_web::{get, web, HttpResponse};
 use ldap3::{LdapConn, ResultEntry, Scope};
 use std::collections::HashMap;
 
+use ldap3::dn_escape;
+use ldap3::ldap_escape;
 use crate::cwe90::ldap_setup;
 
 fn ldap_search(
@@ -20,11 +22,10 @@ fn ldap_search(
         .map_err(|e| format!("Error in LDAP search: {}", e))
 }
 
-/// Builds the LDAP base DN and filter from raw user input.
-/// VULNERABLE: no escaping applied — demonstrates CWE-90.
+/// Builds the LDAP base DN and filter from user input, escaping each value for its context.
 pub fn build_query(username: &str, cd: &str) -> (String, String) {
-    let dn = format!("OU=People,O={}", cd);
-    let filter = format!("username={}", username);
+    let dn = format!("OU=People,O={}", dn_escape(cd));
+    let filter = format!("username={}", ldap_escape(username));
     (dn, filter)
 }
 
