@@ -4,19 +4,22 @@
 /// filter, mirroring `String saltedPassword = pass + "%!"`.  The resulting
 /// value is still injected without escaping (CWE-90).
 use actix_web::{post, web, HttpResponse};
+use ldap3::ldap_escape;
 use ldap3::{LdapConn, ResultEntry, Scope};
 use std::collections::HashMap;
 
 use crate::cwe90::ldap_setup;
 
-/// Builds the LDAP base DN and authentication filter from raw user input.
-/// `pass` is suffixed with `"%!"` before use.
-/// VULNERABLE: no escaping applied — demonstrates CWE-90.
+/// Builds the LDAP base DN and authentication filter from user input,
+/// escaping the filter values for their LDAP filter context.
 pub fn build_query(user: &str, pass: &str) -> (String, String) {
     let salted_password = format!("{}%!", pass);
     let dn = "ou=system".to_string();
-    let filter = format!("(&(uid={})(userPassword={}))", user, salted_password);
+    let safe_user = ldap_escape(user);
+    let safe_salted_password = ldap_escape(&salted_password);
+    let filter = format!("(&(uid={})(userPassword={}))", safe_user, safe_salted_password);
     (dn, filter)
+
 }
 
 /// Mirror of `LDAPController14.getSearchResultNamingEnumeration`.
