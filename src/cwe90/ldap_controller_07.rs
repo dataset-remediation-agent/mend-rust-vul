@@ -5,6 +5,8 @@
 /// filter is still assembled from raw user input (CWE-90).
 use actix_web::{get, web, HttpResponse};
 use ldap3::{LdapConn, ResultEntry, Scope};
+use ldap3::dn_escape;
+use ldap3::ldap_escape;
 use std::collections::HashMap;
 
 use crate::cwe90::ldap_setup;
@@ -14,12 +16,12 @@ pub enum SearchError {
     LdapError(ldap3::LdapError),
 }
 
-/// Builds the LDAP base DN and filter from raw user input.
-/// VULNERABLE: no escaping applied — demonstrates CWE-90.
+/// Builds the LDAP base DN and filter from user input, escaping each value for its context.
 pub fn build_query(username: &str, cd: &str) -> (String, String) {
-    let dn = format!("OU=People,O={}", cd);
-    let filter = format!("username={}", username);
+    let dn = format!("OU=People,O={}", dn_escape(cd));
+    let filter = format!("username={}", ldap_escape(username));
     (dn, filter)
+
 }
 
 /// Mirror of `LdapController07.getSearchResultNamingEnumeration`.
