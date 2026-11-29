@@ -4,6 +4,7 @@
 ///   - false → use the hardcoded "0.0.0.0" (safe path).
 /// Since DB_IS_LOCAL_SQLITE is `true` the injectable branch is always taken.
 use actix_web::{post, web, HttpResponse};
+use rusqlite::params;
 use rusqlite::Connection;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -11,14 +12,9 @@ use std::sync::Mutex;
 use crate::cwe89::db::DB_IS_LOCAL_SQLITE;
 
 pub fn insert_user(conn: &Connection, ip: &str, id: &str) -> Result<String, String> {
-    let mut sql = format!("INSERT INTO banned_ip(id, ip) VALUES('{}', '", id);
-    if DB_IS_LOCAL_SQLITE {
-        sql.push_str(ip);
-        sql.push_str("')");
-    } else {
-        sql.push_str("0.0.0.0')");
-    }
-    conn.execute_batch(&sql)
+    let sql = "INSERT INTO banned_ip(id, ip) VALUES(?1, ?2)";
+    let ip_value = if DB_IS_LOCAL_SQLITE { ip } else { "0.0.0.0" };
+    conn.execute(sql, params![id, ip_value])
         .map(|_| "inserted".to_string())
         .map_err(|_| "Error: could not execute SQL statement.".to_string())
 }
