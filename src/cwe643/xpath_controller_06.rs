@@ -8,6 +8,9 @@
 use actix_web::{get, web, HttpResponse};
 use sxd_document::parser;
 use sxd_xpath::evaluate_xpath;
+use sxd_xpath::Context;
+use sxd_xpath::Factory;
+use sxd_xpath::Value;
 use std::collections::HashMap;
 
 const XML_DATA: &str =
@@ -19,8 +22,15 @@ pub fn execute_xpath(password: &str) -> Result<bool, String> {
     let package = parser::parse(XML_DATA)
         .map_err(|_| "Error: could not execute XPath statement.".to_string())?;
     let document = package.as_document();
-    let expression = format!("/users/user[@pass='{}']", password);
-    evaluate_xpath(&document, &expression)
+    let factory = Factory::new();
+    let xpath = match factory.build("/users/user[@pass=$pass]") {
+        Ok(Some(xpath)) => xpath,
+        _ => return Err("Error: could not execute XPath statement.".to_string()),
+    };
+    let mut context = Context::new();
+    context.set_variable("pass", Value::String(password.to_string()));
+    xpath
+        .evaluate(&context, document.root())
         .map(|v| v.boolean())
         .map_err(|_| "Error: could not execute XPath statement.".to_string())
 }
