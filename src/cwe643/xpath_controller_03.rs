@@ -8,7 +8,9 @@
 ///           catch (Exception e) { return badRequest("{ \"error\": ... \"details\": ... }") }`
 use actix_web::{get, web, HttpResponse};
 use sxd_document::parser;
-use sxd_xpath::evaluate_xpath;
+use sxd_xpath::Context;
+use sxd_xpath::Factory;
+use sxd_xpath::Value;
 use std::collections::HashMap;
 
 const XML_DATA: &str =
@@ -24,8 +26,24 @@ pub fn evaluate(pass: &str) -> Result<String, String> {
         )
     })?;
     let document = package.as_document();
-    let expression = format!("/users/user[@pass='{}']", pass);
-    let is_exist = evaluate_xpath(&document, &expression)
+    let factory = Factory::new();
+    let xpath = factory
+        .build("/users/user[@pass=$pass]")
+        .map_err(|e| {
+            format!(
+                "{{ \"error\": \"An error occurred\", \"details\": \"{}\" }}",
+                e
+            )
+        })?
+        .ok_or_else(|| {
+            "{ \"error\": \"An error occurred\", \"details\": \"Invalid XPath expression\" }".to_string()
+        })?;
+
+    let mut context = Context::new();
+    context.set_variable("pass", Value::String(pass.to_string()));
+
+    let is_exist = xpath
+        .evaluate(&context, document.root())
         .map(|v| v.boolean())
         .map_err(|e| {
             format!(
