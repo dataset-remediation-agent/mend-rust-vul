@@ -3,17 +3,17 @@
 /// Two injection points: both `id` and `name` are user-supplied and concatenated
 /// directly into the HQL string — `WHERE id = '...' AND name = '...'`.
 use actix_web::{post, web, HttpResponse};
+use diesel::sql_types::Text;
 use diesel::prelude::*;
 use diesel::sqlite::SqliteConnection;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
 pub fn update_user(conn: &mut SqliteConnection, id: &str, name: &str) -> QueryResult<usize> {
-    let hql = format!(
-        "UPDATE Employee SET salary = 100 WHERE id = '{}' AND name = '{}'",
-        id, name
-    );
-    diesel::sql_query(hql).execute(conn)
+    diesel::sql_query("UPDATE Employee SET salary = 100 WHERE id = ? AND name = ?")
+        .bind::<Text, _>(id)
+        .bind::<Text, _>(name)
+        .execute(conn)
 }
 
 #[post("/HibernateController03")]
