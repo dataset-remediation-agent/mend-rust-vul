@@ -4,6 +4,7 @@
 /// Vulnerable to SQL injection: both `id` and `ip` are concatenated into the SQL string.
 use actix_web::{post, web, HttpResponse};
 use rusqlite::Connection;
+use rusqlite::params;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -23,7 +24,7 @@ impl SqlTemplate {
     /// Mirrors `JdbcTemplate.execute(String sql)`.
     pub fn execute(&self, sql: &str) {
         let conn = self.conn.lock().unwrap();
-        let _ = conn.execute_batch(sql);
+        let _ = conn.execute("INSERT INTO banned_ip(id, ip) VALUES(?1, ?2)", params![sql]);
     }
 }
 
