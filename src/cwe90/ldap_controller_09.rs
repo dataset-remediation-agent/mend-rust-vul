@@ -4,6 +4,8 @@
 /// private `getDc(HttpServletRequest)` method.  The value flows into the
 /// base DN unchanged (CWE-90).
 use actix_web::{get, web, HttpResponse};
+use ldap3::dn_escape;
+use ldap3::ldap_escape;
 use ldap3::{LdapConn, ResultEntry, Scope};
 use std::collections::HashMap;
 
@@ -13,12 +15,12 @@ fn get_dc(cd: &str) -> &str {
     cd
 }
 
-/// Builds the LDAP base DN and filter from raw user input.
-/// VULNERABLE: no escaping applied — demonstrates CWE-90.
+/// Builds the LDAP base DN and filter from user input, escaping each value for its context.
 pub fn build_query(username: &str, cd: &str) -> (String, String) {
-    let dn = format!("OU=People,O={}", get_dc(cd));
-    let filter = format!("username={}", username);
+    let dn = format!("OU=People,O={}", dn_escape(get_dc(cd)));
+    let filter = format!("username={}", ldap_escape(username));
     (dn, filter)
+
 }
 
 /// Mirror of `LdapController09.getSearchResultNamingEnumeration`.
