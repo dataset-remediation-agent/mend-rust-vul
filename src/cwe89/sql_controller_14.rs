@@ -2,20 +2,14 @@
 /// SQL is built using a `StringBuilder` append pattern (translated to `String::new()` + `push_str`).
 /// Uses `banned_table`. Vulnerable to SQL injection: both `id` and `ip` are concatenated.
 use actix_web::{post, web, HttpResponse};
+use rusqlite::params;
 use rusqlite::Connection;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
 pub fn insert_user(conn: &Connection, ip: &str, id: &str) -> Result<String, String> {
-    // Mirrors: new StringBuilder("INSERT INTO banned_table(id, ip) VALUE('")
-    //              .append(id).append("', '").append(ip).append("')")
-    let mut sql = String::from("INSERT INTO banned_table(id, ip) VALUES('");
-    sql.push_str(id);
-    sql.push_str("', '");
-    sql.push_str(ip);
-    sql.push_str("')");
-
-    conn.execute_batch(&sql)
+    let sql = "INSERT INTO banned_table(id, ip) VALUES(?1, ?2)";
+    conn.execute(sql, params![id, ip])
         .map(|_| "inserted".to_string())
         .map_err(|_| "Error: could not execute SQL statement.".to_string())
 }
