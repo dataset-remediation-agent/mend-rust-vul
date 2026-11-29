@@ -21,6 +21,11 @@ pub async fn execute(query: web::Query<HashMap<String, String>>) -> HttpResponse
         return HttpResponse::BadRequest()
             .body("{\"error\":\"No command specified\"}");
     }
+    const ALLOWED_COMMANDS: &[&str] = &["ls", "whoami", "date", "hostname"];
+    if parts.len() != 1 || !ALLOWED_COMMANDS.contains(&parts[0]) {
+        return HttpResponse::BadRequest()
+            .body("{\"error\":\"Command not allowed\"}");
+    }
 
     let output = Command::new(parts[0])
         .args(&parts[1..])
