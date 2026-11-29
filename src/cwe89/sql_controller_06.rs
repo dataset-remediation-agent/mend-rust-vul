@@ -2,6 +2,7 @@
 /// Uses `banned_table` (not `banned_ip`). `id` is a hardcoded constant; `ip` is user-supplied.
 /// Vulnerable to SQL injection: `ip` is concatenated directly into the SQL string.
 use actix_web::{post, web, HttpResponse};
+use rusqlite::params;
 use rusqlite::Connection;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -9,8 +10,8 @@ use std::sync::Mutex;
 pub const ID: &str = "id";
 
 pub fn insert_user(conn: &Connection, ip: &str) -> Result<String, String> {
-    let sql = format!("INSERT INTO banned_table(id, ip) VALUES('{}', '{}')", ID, ip);
-    conn.execute_batch(&sql)
+    let sql = "INSERT INTO banned_table(id, ip) VALUES(?1, ?2)";
+    conn.execute(sql, params![ID, ip])
         .map(|_| "inserted".to_string())
         .map_err(|_| "Error: could not execute SQL statement.".to_string())
 }
