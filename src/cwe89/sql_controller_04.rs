@@ -2,12 +2,13 @@
 /// Both `id` and `ip` are user-supplied — two injection points.
 use actix_web::{post, web, HttpResponse};
 use rusqlite::Connection;
+use rusqlite::params;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
 pub fn insert_user(conn: &Connection, ip: &str, id: &str) -> Result<String, String> {
-    let sql = format!("INSERT INTO banned_ip(id, ip) VALUES('{}', '{}')", id, ip);
-    conn.execute_batch(&sql)
+    let sql = "INSERT INTO banned_ip(id, ip) VALUES(?1, ?2)";
+    conn.execute(sql, params![id, ip])
         .map(|_| "inserted".to_string())
         .map_err(|_| "Error: could not execute SQL statement.".to_string())
 }
