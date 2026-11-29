@@ -5,16 +5,17 @@
 /// Uses SUBTREE scope, matching `SearchControls.SUBTREE_SCOPE` in the Java source.
 use actix_web::{post, web, HttpResponse};
 use ldap3::{LdapConn, ResultEntry, Scope};
+use ldap3::ldap_escape;
 use std::collections::HashMap;
 
 use crate::cwe90::ldap_setup;
 
-/// Builds the LDAP base DN and authentication filter from raw user input.
-/// VULNERABLE: no escaping applied — demonstrates CWE-90.
+/// Builds the LDAP base DN and authentication filter from user input, escaping for filter context.
 pub fn build_query(user: &str, pass: &str) -> (String, String) {
     let dn = "ou=system".to_string();
-    let filter = format!("(&(uid={})(userPassword={}))", user, pass);
+    let filter = format!("(&(uid={})(userPassword={}))", ldap_escape(user));
     (dn, filter)
+
 }
 
 /// Mirror of `LDAPController11.getSearchResultNamingEnumeration`.
