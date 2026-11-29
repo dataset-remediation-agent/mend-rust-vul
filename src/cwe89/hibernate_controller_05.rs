@@ -7,16 +7,17 @@
 ///   String hql = "UPDATE Employee set salary = 100 WHERE id = '";
 ///   hql = hql + id + "'";
 use actix_web::{post, web, HttpResponse};
+use diesel::sql_types::Text;
 use diesel::prelude::*;
 use diesel::sqlite::SqliteConnection;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
 pub fn update_user(conn: &mut SqliteConnection, id: &str) -> QueryResult<usize> {
-    // Mirrors the two-step Java string concatenation:
-    let mut hql = String::from("UPDATE Employee SET salary = 100 WHERE id = '");
-    hql = hql + id + "'";
-    diesel::sql_query(hql).execute(conn)
+    diesel::sql_query("UPDATE Employee SET salary = 100 WHERE id = ?")
+        .bind::<Text, _>(id)
+        .execute(conn)
+
 }
 
 #[post("/HibernateController05")]
