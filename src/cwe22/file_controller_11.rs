@@ -26,6 +26,11 @@ impl FileController11 {
             self.app_path, MAIN_SEPARATOR, MAIN_SEPARATOR, filename
         );
         let dictionary_file = Path::new(&full_path);
+        let pdf_dir = Path::new(&self.app_path).join("pdf");
+        match (fs::canonicalize(&pdf_dir), fs::canonicalize(&dictionary_file)) {
+            (Ok(base_canonical), Ok(normalized_path)) if normalized_path.starts_with(&base_canonical) => {}
+            _ => return HttpResponse::BadRequest().body("Error: Attempt to delete file outside of the base directory."),
+        }
         match fs::remove_file(dictionary_file) {
             Ok(_) => HttpResponse::Ok().body(""),
             Err(_) => HttpResponse::BadRequest().body("Error: could not delete file."),
@@ -38,6 +43,6 @@ pub async fn delete_file(
     query: web::Query<HashMap<String, String>>,
     app_path: web::Data<String>,
 ) -> HttpResponse {
-    let controller = FileController11::new(&app_path);
+    let controller = FileController11::new(app_path.get_ref());
     controller.delete_file(&query)
 }
