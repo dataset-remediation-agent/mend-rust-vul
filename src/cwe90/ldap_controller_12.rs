@@ -4,6 +4,7 @@
 /// directly from the request without escaping (CWE-90).
 use actix_web::{post, web, HttpResponse};
 use ldap3::{LdapConn, ResultEntry, Scope};
+use ldap3::ldap_escape;
 use std::collections::HashMap;
 
 use crate::cwe90::ldap_setup;
@@ -16,6 +17,7 @@ pub fn build_query(pass: &str) -> (String, String) {
     let dn = "ou=system".to_string();
     let filter = format!("(&(uid={})(userPassword={}))", user, pass);
     (dn, filter)
+
 }
 
 /// Mirror of `LDAPController12.getSearchResultNamingEnumeration`.
