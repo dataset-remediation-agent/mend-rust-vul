@@ -13,10 +13,12 @@ pub async fn execute(query: web::Query<HashMap<String, String>>) -> HttpResponse
     if parts.is_empty() {
         return HttpResponse::BadRequest().body("Empty command");
     }
+    const ALLOWED_COMMANDS: &[&str] = &["ls", "whoami", "date", "hostname"];
+    if parts.len() != 1 || !ALLOWED_COMMANDS.contains(&parts[0]) {
+        return HttpResponse::BadRequest().body("Command not allowed");
+    }
 
-    let output = Command::new(parts[0])
-        .args(&parts[1..])
-        .output();
+    let output = Command::new(parts[0]).output();
 
     match output {
         Ok(out) => {
