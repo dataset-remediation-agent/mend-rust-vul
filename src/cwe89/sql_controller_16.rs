@@ -8,22 +8,17 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 pub fn select_user(conn: &Connection, ip: &str) -> Result<String, String> {
-    let ip_query = if ip.starts_with("127") {
-        format!("ip LIKE '{}.%'", ip)
+    let ip_value = if ip.starts_with("127") {
+        format!("{}.%", ip)
     } else {
-        format!("ip LIKE '{}'", ip)
+        ip.to_string()
     };
-    // Mirrors: "SELECT FROM users WHERE name='Guy' and " + ipQuery + " and id=1"
-    // "SELECT FROM" corrected to "SELECT *" — see SqlController15 for rationale.
-    let sql = format!(
-        "SELECT * FROM users WHERE name='Guy' AND {} AND id=1",
-        ip_query
-    );
+    let sql = "SELECT * FROM users WHERE name='Guy' AND ip LIKE ?1 AND id=1";
     let mut stmt = conn
-        .prepare(&sql)
+        .prepare(sql)
         .map_err(|_| "Error: could not execute SQL statement.".to_string())?;
     let _ = stmt
-        .query([])
+        .query(rusqlite::params![ip_value])
         .map_err(|_| "Error: could not execute SQL statement.".to_string())?;
     Ok("selected".to_string())
 }
