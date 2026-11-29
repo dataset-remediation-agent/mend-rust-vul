@@ -8,8 +8,8 @@ use std::sync::Mutex;
 
 pub fn insert_user(conn: &Connection, ip: &str, id: &str) -> Result<String, String> {
     // `ip` is injected; `id` is parameterised with `?` — mirrors prepareStatement + setString(1, id).
-    let sql = format!("INSERT INTO banned_ip(id, ip) VALUES(?, '{}')", ip);
-    conn.execute(&sql, params![id])
+    let sql = "INSERT INTO banned_ip(id, ip) VALUES(?1, ?2)";
+    conn.execute(sql, params![id, ip])
         .map(|_| "inserted".to_string())
         .map_err(|_| "Error: could not execute SQL statement.".to_string())
 }
