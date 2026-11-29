@@ -2,21 +2,23 @@
 /// The vulnerable SQL execution is delegated to a `sink()` helper that silently
 /// swallows all errors — the outer function always returns "inserted".
 use actix_web::{post, web, HttpResponse};
+use rusqlite::params;
 use rusqlite::Connection;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
 /// Mirrors the `sink(String sql, Statement statement)` method.
 /// Errors are intentionally ignored (mirrors `catch (SQLException ignored) {}`).
-pub fn sink(conn: &Connection, sql: &str) {
-    let _ = conn.execute_batch(sql);
+pub fn sink(conn: &Connection, sql: &str, id: &str, ip: &str) {
+    let _ = conn.execute(sql, params![id, ip]);
 }
 
 pub fn insert_user(conn: &Connection, ip: &str, id: &str) -> Result<String, String> {
-    let sql = format!("INSERT INTO banned_ip(id, ip) VALUES('{}', '{}')", id, ip);
+    let sql = "INSERT INTO banned_ip(id, ip) VALUES(?1, ?2)";
     // Errors from sink() are swallowed; "inserted" is always returned on this path.
-    sink(conn, &sql);
+    sink(conn, sql, id, ip);
     Ok("inserted".to_string())
+
 }
 
 #[post("/SqlController12")]
