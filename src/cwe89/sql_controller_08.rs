@@ -9,12 +9,12 @@ use std::sync::Mutex;
 pub fn select_user(conn: &Connection, identifier: &str) -> Result<String, String> {
     // Mirrors:  identifier = identifier + ", City";
     let identifier = format!("{}, City", identifier);
-    let sql = format!("SELECT '{}' FROM Customers", identifier);
+    let sql = "SELECT name FROM Customers WHERE city = ?1";
     let mut stmt = conn
-        .prepare(&sql)
+        .prepare(sql)
         .map_err(|_| "Error: could not execute SQL statement.".to_string())?;
     let _ = stmt
-        .query([])
+        .query([&identifier])
         .map_err(|_| "Error: could not execute SQL statement.".to_string())?;
     Ok("selected".to_string())
 }
