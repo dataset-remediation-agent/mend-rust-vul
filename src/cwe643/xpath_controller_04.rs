@@ -8,6 +8,9 @@
 use actix_web::{get, web, HttpResponse};
 use sxd_document::parser;
 use sxd_xpath::evaluate_xpath;
+use sxd_xpath::Context;
+use sxd_xpath::Factory;
+use sxd_xpath::Value;
 use std::collections::HashMap;
 
 const XML_DATA: &str =
@@ -24,8 +27,17 @@ pub fn evaluate(pass: &str) -> Result<String, String> {
     let package = parser::parse(XML_DATA)
         .map_err(|_| "Error: could not execute XPath statement.".to_string())?;
     let document = package.as_document();
-    let expression = format!("/users/user[@pass='{}']", pass);
-    let is_exist = evaluate_xpath(&document, &expression)
+    let factory = Factory::new();
+    let xpath = factory
+        .build("/users/user[@pass=$pass]")
+        .map_err(|_| "Error: could not execute XPath statement.".to_string())?
+        .ok_or_else(|| "Error: could not execute XPath statement.".to_string())?;
+
+    let mut context = Context::new();
+    context.set_variable("pass", Value::String(pass.to_string()));
+
+    let is_exist = xpath
+        .evaluate(&context, document.root())
         .map(|v| v.boolean())
         .map_err(|_| "Error: could not execute XPath statement.".to_string())?;
     Ok(format!("{{ \"data\": {} }}", is_exist))
