@@ -5,19 +5,16 @@
 /// assigned to an intermediate variable first.
 /// Translated to a single chained `diesel::sql_query(format!(...)).execute(conn)`.
 use actix_web::{post, web, HttpResponse};
+use diesel::sql_types::Text;
 use diesel::prelude::*;
 use diesel::sqlite::SqliteConnection;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
 pub fn update_user(conn: &mut SqliteConnection, id: &str) -> QueryResult<usize> {
-    // Mirrors: session.createQuery("UPDATE Employee set salary = 100 WHERE id = '" + id + "'")
-    //                 .executeUpdate();
-    diesel::sql_query(format!(
-        "UPDATE Employee SET salary = 100 WHERE id = '{}'",
-        id
-    ))
-    .execute(conn)
+    diesel::sql_query("UPDATE Employee SET salary = 100 WHERE id = ?")
+        .bind::<Text, _>(id)
+        .execute(conn)
 }
 
 #[post("/HibernateController02")]
