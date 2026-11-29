@@ -7,6 +7,7 @@
 /// `diesel::sql_query(raw_sql).execute(conn)` maps 1-to-1 to `session.createQuery(hql).executeUpdate()`.
 /// The vulnerability is preserved: `id` is concatenated directly into the query string.
 use actix_web::{post, web, HttpResponse};
+use diesel::sql_types::Text;
 use diesel::prelude::*;
 use diesel::sqlite::SqliteConnection;
 use std::collections::HashMap;
@@ -14,8 +15,10 @@ use std::sync::Mutex;
 
 /// Core logic — injectable equivalent of `session.createQuery(hql).executeUpdate()`.
 pub fn update_user(conn: &mut SqliteConnection, id: &str) -> QueryResult<usize> {
-    let hql = format!("UPDATE Employee SET salary = 100 WHERE id = '{}'", id);
-    diesel::sql_query(hql).execute(conn)
+    diesel::sql_query("UPDATE Employee SET salary = 100 WHERE id = ?")
+        .bind::<Text, _>(id)
+        .execute(conn)
+
 }
 
 #[post("/HibernateController01")]
