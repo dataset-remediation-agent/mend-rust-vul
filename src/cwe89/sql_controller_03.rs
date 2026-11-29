@@ -9,9 +9,8 @@ use std::sync::Mutex;
 pub const ID: &str = "id";
 
 pub fn insert_user(conn: &Connection, ip: &str) -> Result<String, String> {
-    let sql = format!("INSERT INTO banned_ip(id, ip) VALUES('{}', '{}')", ID, ip);
-    // Mirrors jdbcConnection.createStatement().execute(sql) — chained inline call.
-    conn.execute_batch(&sql)
+    let sql = "INSERT INTO banned_ip(id, ip) VALUES(?1, ?2)";
+    conn.execute(sql, &[ID, ip])
         .map(|_| "inserted".to_string())
         .map_err(|_| "Error: could not execute SQL statement.".to_string())
 }
