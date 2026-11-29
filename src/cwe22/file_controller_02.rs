@@ -12,6 +12,17 @@ pub async fn delete_file(query: web::Query<HashMap<String, String>>) -> HttpResp
         None => return HttpResponse::BadRequest().body("Error: could not delete file."),
     };
     let full_path = Path::new(BASE_DIRECTORY).join("abc").join(path);
+    let base_canonical = match fs::canonicalize(Path::new(BASE_DIRECTORY).join("abc")) {
+        Ok(p) => p,
+        Err(_) => return HttpResponse::BadRequest().body("Error: could not delete file."),
+    };
+    let normalized_path = match fs::canonicalize(&full_path) {
+        Ok(p) => p,
+        Err(_) => return HttpResponse::BadRequest().body("Error: could not delete file."),
+    };
+    if !normalized_path.starts_with(&base_canonical) {
+        return HttpResponse::BadRequest().body("Error: could not delete file.");
+    }
     match fs::remove_file(full_path) {
         Ok(_) => HttpResponse::Ok().body(""),
         Err(_) => HttpResponse::BadRequest().body("Error: could not delete file."),
