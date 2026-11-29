@@ -12,6 +12,10 @@ fn execute_command(command: &str) -> io::Result<()> {
     Command::new(parts[0])
         .args(&parts[1..])
         .output()?;
+    const ALLOWED_COMMANDS: &[&str] = &["ls", "whoami", "date", "hostname"];
+    if parts.len() != 1 || !ALLOWED_COMMANDS.contains(&parts[0]) {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "Command not allowed"));
+    }
 
     Ok(())
 }
