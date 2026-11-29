@@ -2,14 +2,14 @@
 /// Uses `banned_table`. Both `id` and `ip` are user-supplied — two injection points.
 /// Uses a chained createStatement().execute() call.
 use actix_web::{post, web, HttpResponse};
+use rusqlite::params;
 use rusqlite::Connection;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
 pub fn insert_user(conn: &Connection, ip: &str, id: &str) -> Result<String, String> {
-    let sql = format!("INSERT INTO banned_table(id, ip) VALUES('{}', '{}')", id, ip);
-    // Mirrors jdbcConnection.createStatement().execute(sql) — chained inline call.
-    conn.execute_batch(&sql)
+    let sql = "INSERT INTO banned_table(id, ip) VALUES(?1, ?2)";
+    conn.execute(sql, params![id, ip])
         .map(|_| "inserted".to_string())
         .map_err(|_| "Error: could not execute SQL statement.".to_string())
 }
