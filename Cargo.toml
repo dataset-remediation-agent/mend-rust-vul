@@ -1,0 +1,19 @@
+[package]
+name = "mend-rust-vul"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+actix-web = "4"
+log = "0.4"
+env_logger = "0.11"
+serde = { version = "1", features = ["derive"] }
+url = "2"
+rusqlite = { version = "0.31", features = ["bundled"] }
+diesel = { version = "2", features = ["sqlite"] }
+ldap3 = "0.11"
+sxd-document = "0.3"
+sxd-xpath = "0.4"
+
+[dev-dependencies]
+actix-rt = "2"

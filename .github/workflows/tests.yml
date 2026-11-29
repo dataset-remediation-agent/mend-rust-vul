@@ -1,0 +1,21 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    container: rust:1.91
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libssl-dev pkg-config libsqlite3-dev >/dev/null && cargo build --all-targets"
+      - name: Run unit tests
+        run: "cargo test"
