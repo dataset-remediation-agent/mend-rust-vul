@@ -13,6 +13,17 @@ pub async fn delete_file(query: web::Query<HashMap<String, String>>) -> HttpResp
     };
     let replaced = filename.replace("-", ".");
     let dictionary_file = Path::new(BASE_DIRECTORY).join(&replaced);
+    let normalized_path = match fs::canonicalize(&dictionary_file) {
+        Ok(p) => p,
+        Err(_) => return HttpResponse::BadRequest().body("Error: could not delete file."),
+    };
+    let base_canonical = match fs::canonicalize(BASE_DIRECTORY) {
+        Ok(p) => p,
+        Err(_) => return HttpResponse::BadRequest().body("Error: could not delete file."),
+    };
+    if !normalized_path.starts_with(&base_canonical) {
+        return HttpResponse::BadRequest().body("Error: could not delete file."),
+    }
     match fs::remove_file(dictionary_file) {
         Ok(_) => HttpResponse::Ok().body(""),
         Err(_) => HttpResponse::BadRequest().body("Error: could not delete file."),
