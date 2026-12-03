@@ -22,7 +22,7 @@ pub async fn delete_file(query: web::Query<HashMap<String, String>>) -> HttpResp
         Err(_) => return HttpResponse::BadRequest().body("Error: could not delete file."),
     };
     if !normalized_path.starts_with(&base_canonical) {
-        return HttpResponse::BadRequest().body("Error: could not delete file."),
+        return HttpResponse::BadRequest().body("Error: could not delete file.");
     }
     match fs::remove_file(dictionary_file) {
         Ok(_) => HttpResponse::Ok().body(""),
