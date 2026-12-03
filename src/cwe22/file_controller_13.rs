@@ -25,8 +25,18 @@ impl FileController13 {
             "{}{}pdf{}{}",
             self.app_path, MAIN_SEPARATOR, MAIN_SEPARATOR, filename
         );
-        let dictionary_file = Path::new(&full_path);
-        match fs::remove_file(dictionary_file) {
+        let base_dir = match fs::canonicalize(&self.app_path) {
+            Ok(p) => p,
+            Err(_) => return HttpResponse::BadRequest().body("Error: could not delete file."),
+        };
+        let dictionary_file = match fs::canonicalize(&full_path) {
+            Ok(p) => p,
+            Err(_) => return HttpResponse::BadRequest().body("Error: could not delete file."),
+        };
+        if !dictionary_file.starts_with(&base_dir) {
+            return HttpResponse::BadRequest().body("Error: could not delete file.");
+        }
+        match fs::remove_file(&dictionary_file) {
             Ok(_) => HttpResponse::Ok().body(""),
             Err(_) => HttpResponse::BadRequest().body("Error: could not delete file."),
         }
