@@ -19,5 +19,16 @@ pub async fn delete_file(query: web::Query<HashMap<String, String>>) -> HttpResp
 }
 
 fn inner_delete(f: &PathBuf) -> bool {
-    fs::remove_file(f).is_ok()
+    let base = match fs::canonicalize(BASE_DIRECTORY) {
+        Ok(b) => b,
+        Err(_) => return false,
+    };
+    let path = match fs::canonicalize(f) {
+        Ok(p) => p,
+        Err(_) => return false,
+    };
+    if !path.starts_with(&base) {
+        return false;
+    }
+    fs::remove_file(path).is_ok()
 }
